@@ -1,0 +1,29 @@
+# Render 部署配置
+# 文档：https://render.com/docs/blueprint-spec
+
+services:
+  - type: web
+    name: studymate
+    env: python
+    plan: free
+
+    # 构建命令
+    buildCommand: pip install -r requirements.txt
+
+    # 启动命令：gunicorn 运行 Flask（格式：模块:Flask实例）
+    startCommand: gunicorn run:app --bind 0.0.0.0:$PORT --timeout 120
+
+    # 环境变量
+    envVars:
+      - key: SECRET_KEY
+        generateValue: true              # Render 自动生成安全密钥
+      - key: PYTHON_VERSION
+        value: "3.11"
+      - key: DB_DIR
+        value: /var/data                 # SQLite 数据持久化目录
+
+    # 持久化磁盘（免费用 1GB）
+    disk:
+      name: studymate-data
+      mountPath: /var/data
+      sizeGB: 1

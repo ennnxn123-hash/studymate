@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+{% block title %}StudyMate - 首页{% endblock %}
+
+{% block content %}
+
+<!-- ===== 欢迎 Banner ===== -->
+<div class="welcome-banner">
+    <div class="welcome-text">
+        <h2>Hi，{{ session.username }} 👋</h2>
+        <p>今天也要加油学习哦！</p>
+        <div class="welcome-date">
+            <i class="bi bi-calendar3"></i>
+            {{ today_str }}
+        </div>
+    </div>
+    <div class="welcome-illustration">
+        📚
+    </div>
+</div>
+
+<!-- ===== 学习统计 2×2 卡片 ===== -->
+<div class="stats-grid">
+    <div class="stat-card">
+        <div class="stat-icon blue">
+            <i class="bi bi-list-check"></i>
+        </div>
+        <div class="stat-number">{{ stats.total_tasks }}</div>
+        <div class="stat-label">任务总数</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon green">
+            <i class="bi bi-check-circle-fill"></i>
+        </div>
+        <div class="stat-number">{{ stats.done_tasks }}</div>
+        <div class="stat-label">已完成</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon orange">
+            <i class="bi bi-pie-chart-fill"></i>
+        </div>
+        <div class="stat-number">{{ stats.completion_rate }}%</div>
+        <div class="stat-label">完成率</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon purple">
+            <i class="bi bi-journal-bookmark-fill"></i>
+        </div>
+        <div class="stat-number">{{ stats.total_errors }}</div>
+        <div class="stat-label">错题数量</div>
+    </div>
+</div>
+
+<!-- ===== 今日任务 ===== -->
+<div class="section-header">
+    <h3>📌 今日任务</h3>
+    <a href="{{ url_for('tasks.task_list') }}">查看全部 →</a>
+</div>
+<div class="task-list">
+    {% if stats.recent_tasks %}
+        {% for task in stats.recent_tasks %}
+        <div class="task-item {% if task.done %}task-done{% endif %}">
+            <!-- 状态圆圈 -->
+            <a href="{{ url_for('tasks.toggle_task', task_id=task.id) }}"
+               class="task-status-circle
+                  {% if task.done %}done{% elif task.priority == 'high' %}in-progress{% else %}todo{% endif %}"
+               style="text-decoration:none;"></a>
+            <!-- 任务信息 -->
+            <div class="task-info">
+                <div class="task-title">{{ task.title }}</div>
+                <div class="task-meta">
+                    {% if task.priority == 'high' %}
+                        🔴 高优先级
+                    {% elif task.priority == 'medium' %}
+                        🟠 中优先级
+                    {% else %}
+                        🟢 低优先级
+                    {% endif %}
+                </div>
+            </div>
+            <!-- 状态标签 -->
+            <span class="task-tag
+                {% if task.done %}done{% elif task.priority == 'high' %}in-progress{% else %}todo{% endif %}">
+                {% if task.done %}已完成{% else %}进行中{% endif %}
+            </span>
+        </div>
+        {% endfor %}
+    {% else %}
+        <div class="text-center py-4">
+            <p class="text-muted" style="font-size:0.85rem;">还没有任务</p>
+            <a href="{{ url_for('tasks.task_list') }}" class="btn btn-primary btn-sm"
+               style="border-radius:20px; padding:6px 24px;">
+                + 添加第一个任务
+            </a>
+        </div>
+    {% endif %}
+</div>
+
+{% endblock %}

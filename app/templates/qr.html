@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}扫码访问 - StudyMate{% endblock %}
+{% block header_title %}扫码访问{% endblock %}
+
+{% block content %}
+<div class="text-center py-4">
+    <h5 class="mb-3">用手机扫描二维码即可打开</h5>
+    <div class="card d-inline-block p-3">
+        <img src="{{ url_for('static', filename='qr_code.png') }}"
+             alt="二维码" class="img-fluid" style="max-width: 250px;">
+    </div>
+    <p class="text-muted mt-3 small">或手动输入：<br><strong>{{ access_url }}</strong></p>
+    <p class="text-muted mt-1 small">确保手机和电脑连接同一WiFi</p>
+
+    <hr>
+    <div class="text-start small text-muted">
+        <p>💡 <strong>如果扫不开：</strong></p>
+        <ol>
+            <li>确认手机连着和电脑同一个WiFi</li>
+            <li>校园网可能隔离了设备互访，试试用手机开热点，电脑连手机热点</li>
+            <li>关闭电脑防火墙临时测试：<code>控制面板 → Windows防火墙 → 启用或关闭</code></li>
+        </ol>
+    </div>
+</div>
+{% endblock %}

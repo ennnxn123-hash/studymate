@@ -1,0 +1,150 @@
+{% extends "base.html" %}
+{% block title %}错题本 - StudyMate{% endblock %}
+{% block header_title %}错题本{% endblock %}
+{% block content %}
+
+<h2 class="mb-3">📝 错题本</h2>
+
+<!-- 添加错题表单 -->
+<div class="card mb-4">
+    <div class="card-body">
+        <h5 class="card-title">记录新错题</h5>
+        <form method="POST" action="{{ url_for('notebook.add_error') }}">
+            <div class="row g-2">
+                <div class="col-12 col-md-6">
+                    <input type="text" class="form-control" name="title"
+                           placeholder="错题标题 *" required>
+                </div>
+                <div class="col-6 col-md-3">
+                    <select class="form-select" name="subject">
+                        {% for code, name in subjects.items() %}
+                            <option value="{{ code }}">{{ name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-6 col-md-3">
+                    <button type="submit" class="btn btn-primary w-100">记录</button>
+                </div>
+                <div class="col-6">
+                    <input type="text" class="form-control" name="reason"
+                           placeholder="错误原因（可选）">
+                </div>
+                <div class="col-6">
+                    <input type="text" class="form-control" name="correct_answer"
+                           placeholder="正确答案（可选）">
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- 搜索 & 科目筛选 -->
+<div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+    <!-- 科目筛选 -->
+    <div>
+        <a href="{{ url_for('notebook.notebook_list') }}"
+           class="btn btn-sm {% if not current_subject %}btn-primary
+                  {% else %}btn-outline-primary{% endif %}">全部</a>
+        {% for code, name in subjects.items() %}
+            <a href="{{ url_for('notebook.notebook_list', subject=code) }}"
+               class="btn btn-sm {% if current_subject == code %}btn-primary
+                      {% else %}btn-outline-primary{% endif %}">
+                {{ name }}
+            </a>
+        {% endfor %}
+    </div>
+    <!-- 搜索框 -->
+    <form method="GET" action="{{ url_for('notebook.notebook_list') }}"
+          class="d-flex">
+        <input type="text" class="form-control form-control-sm me-1"
+               name="q" placeholder="搜索错题..." value="{{ search_query }}">
+        <button type="submit" class="btn btn-sm btn-outline-secondary">搜索</button>
+    </form>
+</div>
+
+<!-- 错题列表 -->
+{% if errors %}
+    {% for error in errors %}
+    <div class="card mb-2">
+        <div class="card-body">
+            <div class="d-flex justify-content-between align-items-start
+                        flex-wrap">
+                <div>
+                    <h6 class="mb-1">{{ error.title }}</h6>
+                    <span class="badge bg-secondary me-1">
+                        {{ subjects.get(error.subject, error.subject) }}
+                    </span>
+                    {% if error.reason %}
+                        <small class="text-muted me-2">
+                            原因：{{ error.reason }}
+                        </small>
+                    {% endif %}
+                    {% if error.correct_answer %}
+                        <small class="text-success">
+                            答案：{{ error.correct_answer }}
+                        </small>
+                    {% endif %}
+                </div>
+                <div class="btn-group mt-1 mt-sm-0">
+                    <button class="btn btn-sm btn-outline-secondary"
+                            data-bs-toggle="collapse"
+                            data-bs-target="#edit-error-{{ error.id }}">
+                        编辑
+                    </button>
+                    <form method="POST"
+                          action="{{ url_for('notebook.delete_error',
+                                     error_id=error.id) }}"
+                          onsubmit="return confirm('确定删除这条错题吗？');">
+                        <button class="btn btn-sm btn-outline-danger">删除</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+        <!-- 编辑表单 -->
+        <div class="collapse" id="edit-error-{{ error.id }}">
+            <div class="card-footer">
+                <form method="POST"
+                      action="{{ url_for('notebook.edit_error',
+                                 error_id=error.id) }}">
+                    <div class="row g-2">
+                        <div class="col-12 col-md-5">
+                            <input type="text" class="form-control" name="title"
+                                   value="{{ error.title }}" required>
+                        </div>
+                        <div class="col-6 col-md-3">
+                            <select class="form-select" name="subject">
+                                {% for code, name in subjects.items() %}
+                                    <option value="{{ code }}" {% if error.subject == code %}
+                                            selected{% endif %}>{{ name }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-6 col-md-2">
+                            <button type="submit" class="btn btn-sm btn-success w-100">
+                                保存
+                            </button>
+                        </div>
+                        <div class="col-6">
+                            <input type="text" class="form-control" name="reason"
+                                   value="{{ error.reason or '' }}" placeholder="错误原因">
+                        </div>
+                        <div class="col-6">
+                            <input type="text" class="form-control"
+                                   name="correct_answer"
+                                   value="{{ error.correct_answer or '' }}"
+                                   placeholder="正确答案">
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+{% else %}
+    <div class="text-center text-muted py-5">
+        <p class="fs-4">📖 还没有错题记录</p>
+        <p>学习中的错误记录下来，方便复习</p>
+    </div>
+{% endif %}
+
+{% endblock %}

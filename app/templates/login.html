@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}登录 - StudyMate{% endblock %}
+
+{% block content %}
+<div class="auth-container">
+    <div class="auth-card">
+        <div class="auth-icon">
+            <i class="bi bi-person-fill"></i>
+        </div>
+        <h4>欢迎回来</h4>
+        <form method="POST" action="{{ url_for('auth.login') }}">
+            <div class="mb-3">
+                <input type="text" class="form-control" id="username"
+                       name="username" required autocomplete="username"
+                       placeholder="请输入用户名">
+            </div>
+            <div class="mb-3">
+                <input type="password" class="form-control" id="password"
+                       name="password" required autocomplete="current-password"
+                       placeholder="请输入密码">
+            </div>
+            <button type="submit" class="btn btn-primary w-100 py-2">登录</button>
+        </form>
+        <p class="text-center mt-3 mb-0" style="font-size:0.82rem;color:#999;">
+            还没有账号？
+            <a href="{{ url_for('auth.register') }}" style="color:#4A6CF7;">立即注册</a>
+        </p>
+    </div>
+</div>
+{% endblock %}

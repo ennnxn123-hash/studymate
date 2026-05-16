@@ -1,0 +1,116 @@
+{% extends "base.html" %}
+{% block title %}AI 学习助手 - StudyMate{% endblock %}
+{% block header_title %}AI 学习助手{% endblock %}
+{% block content %}
+
+<h2 class="mb-3">🤖 AI 学习助手</h2>
+<p class="text-muted">基于本地知识库的智能问答，不依赖外部API</p>
+
+<!-- 快捷提问按钮 -->
+<div class="card mb-3">
+    <div class="card-body">
+        <h6>💡 快捷提问</h6>
+        <div class="d-flex flex-wrap gap-1">
+            <button class="btn btn-sm btn-outline-primary quick-btn"
+                    data-question="什么是数据结构">数据结构</button>
+            <button class="btn btn-sm btn-outline-primary quick-btn"
+                    data-question="Python语言有什么特点">Python</button>
+            <button class="btn btn-sm btn-outline-success quick-btn"
+                    data-question="如何高效背单词">背单词方法</button>
+            <button class="btn btn-sm btn-outline-success quick-btn"
+                    data-question="怎么准备英语四级考试">四六级备考</button>
+            <button class="btn btn-sm btn-outline-warning quick-btn"
+                    data-question="有什么好的学习方法">学习方法</button>
+            <button class="btn btn-sm btn-outline-warning quick-btn"
+                    data-question="如何做好时间管理">时间管理</button>
+            <button class="btn btn-sm btn-outline-info quick-btn"
+                    data-question="编程入门应该怎么开始">编程入门</button>
+            <button class="btn btn-sm btn-outline-info quick-btn"
+                    data-question="什么是数据库">数据库</button>
+        </div>
+    </div>
+</div>
+
+<!-- 对话区域 -->
+<div id="chat-box">
+    <div class="d-flex mb-2">
+        <div class="bubble bot">
+            👋 你好！我是 StudyMate AI 助手。<br>
+            可以问我计算机基础、英语学习、学习方法等问题，试试看吧！
+        </div>
+    </div>
+</div>
+
+<!-- 输入区域 -->
+<div class="input-group">
+    <input type="text" id="question-input" class="form-control"
+           placeholder="输入你的问题..."
+           autocomplete="off">
+    <button id="send-btn" class="btn btn-primary">发送</button>
+</div>
+<p class="text-muted mt-1"><small>提示：问得越具体，回答越精准</small></p>
+
+{% endblock %}
+
+{% block scripts %}
+<!-- 放在 block 中，在 base.html 的 Bootstrap JS 之后加载 -->
+<script>
+(function () {
+    const chatBox = document.getElementById('chat-box');
+    const questionInput = document.getElementById('question-input');
+    const sendBtn = document.getElementById('send-btn');
+
+    // 添加一条消息到对话区域
+    function addMessage(text, isUser) {
+        const div = document.createElement('div');
+        div.className = 'd-flex mb-2 ' + (isUser ? 'justify-content-end' : '');
+        const bubble = document.createElement('div');
+        bubble.className = 'bubble ' + (isUser ? 'user' : 'bot');
+        bubble.textContent = text;
+        div.appendChild(bubble);
+        chatBox.appendChild(div);
+        chatBox.scrollTop = chatBox.scrollHeight;
+    }
+
+    // 发送问题到后端
+    async function sendQuestion(question) {
+        const q = question.trim();
+        if (!q) return;
+
+        addMessage(q, true);
+        questionInput.value = '';
+
+        try {
+            const resp = await fetch('/ai/chat', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ question: q })
+            });
+            const data = await resp.json();
+            addMessage(data.answer, false);
+        } catch (err) {
+            addMessage('网络错误，请检查网络连接后重试。', false);
+        }
+    }
+
+    // 点击发送按钮
+    sendBtn.addEventListener('click', function () {
+        sendQuestion(questionInput.value);
+    });
+
+    // 按回车发送
+    questionInput.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter') {
+            sendQuestion(questionInput.value);
+        }
+    });
+
+    // 快捷提问按钮
+    document.querySelectorAll('.quick-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            sendQuestion(this.dataset.question);
+        });
+    });
+})();
+</script>
+{% endblock %}

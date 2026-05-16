@@ -1,0 +1,27 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+dist/
+build/
+
+# 虚拟环境
+venv/
+.venv/
+env/
+
+# IDE
+.vscode/
+.idea/
+
+# 数据库文件（不提交到 Git）
+instance/
+*.db
+/var/
+
+# 环境变量
+.env
+
+# 临时文件
+*.tmp
+*.log

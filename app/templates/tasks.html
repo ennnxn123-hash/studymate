@@ -1,0 +1,140 @@
+{% extends "base.html" %}
+{% block title %}学习任务 - StudyMate{% endblock %}
+{% block header_title %}学习任务{% endblock %}
+{% block content %}
+
+<h2 class="mb-3">📋 学习任务</h2>
+
+<!-- 添加任务表单 -->
+<div class="card mb-4">
+    <div class="card-body">
+        <h5 class="card-title">添加新任务</h5>
+        <form method="POST" action="{{ url_for('tasks.add_task') }}">
+            <div class="row g-2 align-items-end">
+                <!-- 任务标题 -->
+                <div class="col-12 col-md-5">
+                    <input type="text" class="form-control" name="title"
+                           placeholder="任务标题" required>
+                </div>
+                <!-- 优先级选择 -->
+                <div class="col-6 col-md-3">
+                    <select class="form-select" name="priority">
+                        <option value="high">🔴 高优先级</option>
+                        <option value="medium" selected>🟠 中优先级</option>
+                        <option value="low">🟢 低优先级</option>
+                    </select>
+                </div>
+                <!-- 提交按钮 -->
+                <div class="col-6 col-md-2">
+                    <button type="submit" class="btn btn-primary w-100">添加</button>
+                </div>
+            </div>
+            <!-- 任务描述（可选） -->
+            <div class="mt-2">
+                <input type="text" class="form-control" name="description"
+                       placeholder="任务描述（可选）">
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- 优先级筛选标签 -->
+<div class="mb-3">
+    <a href="{{ url_for('tasks.task_list') }}"
+       class="btn btn-sm {% if not current_filter %}btn-primary{% else %}btn-outline-primary{% endif %}">
+        全部
+    </a>
+    <a href="{{ url_for('tasks.task_list', priority='high') }}"
+       class="btn btn-sm {% if current_filter == 'high' %}btn-danger{% else %}btn-outline-danger{% endif %}">
+        🔴 高优先级
+    </a>
+    <a href="{{ url_for('tasks.task_list', priority='medium') }}"
+       class="btn btn-sm {% if current_filter == 'medium' %}btn-warning{% else %}btn-outline-warning{% endif %}">
+        🟠 中优先级
+    </a>
+    <a href="{{ url_for('tasks.task_list', priority='low') }}"
+       class="btn btn-sm {% if current_filter == 'low' %}btn-success{% else %}btn-outline-success{% endif %}">
+        🟢 低优先级
+    </a>
+</div>
+
+<!-- 任务列表 -->
+{% if tasks %}
+    {% for task in tasks %}
+    <div class="card mb-2 {% if task.done %}task-done{% endif %}">
+        <div class="card-body d-flex align-items-center justify-content-between
+                    flex-wrap">
+            <div class="d-flex align-items-center">
+                <!-- 完成状态切换 -->
+                <a href="{{ url_for('tasks.toggle_task', task_id=task.id) }}"
+                   class="me-2 fs-5 text-decoration-none">
+                    {% if task.done %}✅{% else %}⬜{% endif %}
+                </a>
+                <div>
+                    <span class="priority-{{ task.priority }}">
+                        {{ task.title }}
+                    </span>
+                    {% if task.description %}
+                        <br><small class="text-muted">{{ task.description }}</small>
+                    {% endif %}
+                </div>
+            </div>
+            <!-- 编辑和删除按钮 -->
+            <div class="btn-group mt-1 mt-sm-0">
+                <button class="btn btn-sm btn-outline-secondary"
+                        data-bs-toggle="collapse"
+                        data-bs-target="#edit-{{ task.id }}">
+                    编辑
+                </button>
+                <form method="POST"
+                      action="{{ url_for('tasks.delete_task', task_id=task.id) }}"
+                      onsubmit="return confirm('确定要删除这个任务吗？');">
+                    <button class="btn btn-sm btn-outline-danger">删除</button>
+                </form>
+            </div>
+        </div>
+        <!-- 编辑表单（默认折叠） -->
+        <div class="collapse" id="edit-{{ task.id }}">
+            <div class="card-footer">
+                <form method="POST"
+                      action="{{ url_for('tasks.edit_task', task_id=task.id) }}">
+                    <div class="row g-2">
+                        <div class="col-12 col-md-5">
+                            <input type="text" class="form-control" name="title"
+                                   value="{{ task.title }}" required>
+                        </div>
+                        <div class="col-6 col-md-3">
+                            <select class="form-select" name="priority">
+                                <option value="high"
+                                    {% if task.priority == 'high' %}selected{% endif %}>
+                                    🔴 高
+                                </option>
+                                <option value="medium"
+                                    {% if task.priority == 'medium' %}selected{% endif %}>
+                                    🟠 中
+                                </option>
+                                <option value="low"
+                                    {% if task.priority == 'low' %}selected{% endif %}>
+                                    🟢 低
+                                </option>
+                            </select>
+                        </div>
+                        <div class="col-6 col-md-2">
+                            <button type="submit" class="btn btn-sm btn-success w-100">
+                                保存
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+{% else %}
+    <div class="text-center text-muted py-5">
+        <p class="fs-4">🎉 暂无任务</p>
+        <p>用上面的表单添加一个吧</p>
+    </div>
+{% endif %}
+
+{% endblock %}
